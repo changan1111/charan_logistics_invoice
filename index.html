@@ -884,6 +884,30 @@ tbody tr:hover td{background:var(--ice);cursor:pointer;}
   background: white;
 }
 .qic-date-input:focus { box-shadow: 0 0 0 3px rgba(59,130,196,.15); }
+
+/* ── CUSTOMER DIRECTORY ───────────────────────────────────── */
+.cl-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;}
+.cl-search{width:min(100%,320px);padding:.55rem .75rem;border:1.5px solid var(--border);border-radius:8px;font:inherit;font-size:.84rem;color:var(--ink);background:white;}
+.cl-search:focus,.cl-field input:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(59,130,196,.12);}
+.cl-status{min-height:1.25rem;margin-bottom:.65rem;font-size:.8rem;color:var(--muted);}
+.cl-table-wrap{overflow-x:auto;}
+.cl-table{min-width:1050px;}
+.cl-table th,.cl-table td{padding:.7rem .75rem;}
+.cl-table td{font-size:.8rem;overflow-wrap:anywhere;max-width:220px;}
+.cl-table .cl-actions{white-space:nowrap;max-width:none;}
+.cl-empty{padding:2.5rem 1rem;text-align:center;color:var(--muted);font-size:.85rem;}
+.cl-actions .btn{margin-right:.25rem;}
+.cl-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(7,18,38,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:1rem;}
+.cl-overlay.open{display:flex;}
+.cl-modal{background:white;border-radius:16px;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg);}
+.cl-modal-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;background:white;border-bottom:1px solid var(--border);}
+.cl-modal-title{font-size:1rem;font-weight:600;color:var(--ink);}
+.cl-form{padding:1.25rem;}
+.cl-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;}
+.cl-field label{display:block;margin-bottom:.3rem;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+.cl-field input{width:100%;padding:.55rem .7rem;border:1.5px solid var(--border);border-radius:7px;font:inherit;font-size:.86rem;color:var(--ink);}
+.cl-form-actions{display:flex;justify-content:flex-end;gap:.55rem;margin-top:1.2rem;}
+@media(max-width:520px){.cl-form-grid{grid-template-columns:1fr;}.cl-toolbar .cl-search{width:100%;}}
 </style>
 </head>
 <body>
@@ -938,6 +962,9 @@ tbody tr:hover td{background:var(--ice);cursor:pointer;}
   <div class="sb-section">Invoicing</div>
   <button class="sb-btn active" id="sb-invoices" onclick="showPanel('invoices',this)">
     <span class="sb-ico">📋</span> Invoices
+  </button>
+  <button class="sb-btn" id="sb-customers" onclick="showPanel('customers',this)">
+    <span class="sb-ico">👥</span> Our Customers
   </button>
 
   <div class="sb-divider"></div>
@@ -1024,6 +1051,55 @@ tbody tr:hover td{background:var(--ice);cursor:pointer;}
             per page
           </div>
           <div class="pagination-controls" id="paginationControls"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CUSTOMERS PANEL ══════════ -->
+<div id="panel-customers" class="panel">
+  <div class="page">
+    <div class="dhead">
+      <div class="dhead-title">Our Customers</div>
+      <div class="dhead-right">
+        <input class="cl-search" id="cl-search" type="search" placeholder="Search customers…" oninput="clRender()"/>
+        <button class="btn btn-white" type="button" onclick="clFetch()">↻ Refresh</button>
+      </div>
+    </div>
+    <div class="cl-status" id="cl-status" role="status" aria-live="polite"></div>
+    <div class="tcard cl-table-wrap">
+      <table class="cl-table">
+        <thead><tr>
+          <th>Customer Name</th><th>Address</th><th>Attn</th><th>Phone</th>
+          <th>Alternate Phone</th><th>Email</th><th>Alternate Email</th><th class="c">Actions</th>
+        </tr></thead>
+        <tbody id="cl-tbody">
+          <tr><td colspan="8"><div class="cl-empty">Select Our Customers to load the customer list.</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cl-overlay" id="cl-overlay" onclick="if(event.target===this)clCloseEditor()">
+    <div class="cl-modal" role="dialog" aria-modal="true" aria-labelledby="cl-modal-title">
+      <div class="cl-modal-head">
+        <div class="cl-modal-title" id="cl-modal-title">Edit Customer</div>
+        <button class="xbtn" type="button" aria-label="Close" onclick="clCloseEditor()">×</button>
+      </div>
+      <div class="cl-form">
+        <div class="cl-form-grid">
+          <div class="cl-field"><label for="cl-name">Customer Name *</label><input id="cl-name" type="text" required maxlength="500"/></div>
+          <div class="cl-field"><label for="cl-address">Address</label><input id="cl-address" type="text" maxlength="2000"/></div>
+          <div class="cl-field"><label for="cl-attn">Attn</label><input id="cl-attn" type="text" maxlength="500"/></div>
+          <div class="cl-field"><label for="cl-phone">Phone</label><input id="cl-phone" type="tel" maxlength="200"/></div>
+          <div class="cl-field"><label for="cl-alternate-phone">Alternate Phone</label><input id="cl-alternate-phone" type="tel" maxlength="200"/></div>
+          <div class="cl-field"><label for="cl-email">Email</label><input id="cl-email" type="email" maxlength="500"/></div>
+          <div class="cl-field"><label for="cl-alternate-email">Alternate Email</label><input id="cl-alternate-email" type="email" maxlength="500"/></div>
+        </div>
+        <div class="cl-form-actions">
+          <button class="btn btn-white" type="button" onclick="clCloseEditor()">Cancel</button>
+          <button class="btn btn-primary" id="cl-save-btn" type="button" onclick="clSave()">Save Changes</button>
         </div>
       </div>
     </div>
@@ -1605,8 +1681,11 @@ function showPanel(name, btn) {
     prUpdateUI();
     prFetch();
   }
-    if (name === 'addinvoice') {
+  if (name === 'addinvoice') {
     aiInit();
+  }
+  if (name === 'customers') {
+    clFetch();
   }
 }
 function toggleSidebar() {
@@ -1616,6 +1695,173 @@ function toggleSidebar() {
 function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sb-overlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CUSTOMER DIRECTORY — clientslist only
+// ══════════════════════════════════════════════════════════════
+const CL_PAGE_SIZE = 500;
+const CL_COLUMNS = 'id,name,address,attn,phone,alternate_phone,email,alternate_email';
+let CL_ALL = [];
+let CL_EDITING_ID = null;
+let CL_BUSY = false;
+
+async function clFetch() {
+  const tbody = ge('cl-tbody');
+  ge('cl-status').textContent = 'Loading customers…';
+  tbody.innerHTML = '<tr><td colspan="8"><div class="cl-empty">Loading customers…</div></td></tr>';
+  try {
+    const customers = [];
+    for (let offset = 0; ; offset += CL_PAGE_SIZE) {
+      const { data, error } = await sb.from('clientslist')
+        .select(CL_COLUMNS)
+        .order('name', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + CL_PAGE_SIZE - 1);
+      if (error) throw new Error(error.message);
+      const batch = data || [];
+      customers.push(...batch);
+      if (batch.length < CL_PAGE_SIZE) break;
+    }
+    CL_ALL = customers;
+    clRender();
+    ge('cl-status').textContent = `${CL_ALL.length} customer${CL_ALL.length === 1 ? '' : 's'}`;
+  } catch (error) {
+    console.error('Could not load customer list:', error);
+    tbody.innerHTML = '<tr><td colspan="8"><div class="cl-empty">Could not load customers. See the message above and try again.</div></td></tr>';
+    ge('cl-status').textContent = `Could not load customers: ${error.message || 'Unknown error'}`;
+  }
+}
+
+function clRender() {
+  const query = (ge('cl-search').value || '').trim().toLowerCase();
+  const customers = CL_ALL.filter(customer => !query || [
+    customer.name, customer.address, customer.attn, customer.phone,
+    customer.alternate_phone, customer.email, customer.alternate_email
+  ].some(value => String(value || '').toLowerCase().includes(query)))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+
+  if (!customers.length) {
+    ge('cl-tbody').innerHTML = `<tr><td colspan="8"><div class="cl-empty">${CL_ALL.length ? 'No customers match your search.' : 'No customers found.'}</div></td></tr>`;
+    return;
+  }
+
+  ge('cl-tbody').innerHTML = customers.map(customer => `
+    <tr>
+      <td><strong>${clHtml(customer.name)}</strong></td>
+      <td>${clHtml(customer.address)}</td>
+      <td>${clHtml(customer.attn)}</td>
+      <td>${clHtml(customer.phone)}</td>
+      <td>${clHtml(customer.alternate_phone)}</td>
+      <td>${clHtml(customer.email)}</td>
+      <td>${clHtml(customer.alternate_email)}</td>
+      <td class="c cl-actions">
+        <button class="btn btn-white btn-sm" type="button" data-client-id="${clHtml(customer.id)}" onclick="clOpenEditor(this.dataset.clientId)">Edit</button>
+        <button class="btn btn-outline-red btn-sm" type="button" data-client-id="${clHtml(customer.id)}" onclick="clDelete(this.dataset.clientId)">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+function clOpenEditor(id) {
+  if (CL_BUSY) return;
+  const customer = CL_ALL.find(item => item.id === id);
+  if (!customer) {
+    ge('cl-status').textContent = 'Could not find that customer. Refresh the list and try again.';
+    return;
+  }
+  CL_EDITING_ID = id;
+  ge('cl-name').value = customer.name || '';
+  ge('cl-address').value = customer.address || '';
+  ge('cl-attn').value = customer.attn || '';
+  ge('cl-phone').value = customer.phone || '';
+  ge('cl-alternate-phone').value = customer.alternate_phone || '';
+  ge('cl-email').value = customer.email || '';
+  ge('cl-alternate-email').value = customer.alternate_email || '';
+  ge('cl-overlay').classList.add('open');
+  ge('cl-name').focus();
+}
+
+function clCloseEditor() {
+  if (CL_BUSY) return;
+  ge('cl-overlay').classList.remove('open');
+  CL_EDITING_ID = null;
+}
+
+async function clSave() {
+  if (CL_BUSY || !CL_EDITING_ID) return;
+  const name = ge('cl-name').value.trim();
+  if (!name) {
+    ge('cl-name').focus();
+    ge('cl-status').textContent = 'Customer name is required.';
+    return;
+  }
+
+  const nullableValue = id => ge(id).value.trim() || null;
+  const updates = {
+    name,
+    address: nullableValue('cl-address'),
+    attn: nullableValue('cl-attn'),
+    phone: nullableValue('cl-phone'),
+    alternate_phone: nullableValue('cl-alternate-phone'),
+    email: nullableValue('cl-email'),
+    alternate_email: nullableValue('cl-alternate-email')
+  };
+  const saveButton = ge('cl-save-btn');
+  CL_BUSY = true;
+  saveButton.disabled = true;
+  saveButton.textContent = 'Saving…';
+  try {
+    const { data, error } = await sb.from('clientslist')
+      .update(updates)
+      .eq('id', CL_EDITING_ID)
+      .select(CL_COLUMNS)
+      .single();
+    if (error) throw new Error(error.message);
+    const index = CL_ALL.findIndex(customer => customer.id === CL_EDITING_ID);
+    if (index !== -1) CL_ALL[index] = data;
+    ge('cl-overlay').classList.remove('open');
+    CL_EDITING_ID = null;
+    clRender();
+    ge('cl-status').textContent = 'Customer updated.';
+  } catch (error) {
+    console.error('Could not update customer:', error);
+    ge('cl-status').textContent = `Could not save customer: ${error.message || 'Unknown error'}`;
+  } finally {
+    CL_BUSY = false;
+    saveButton.disabled = false;
+    saveButton.textContent = 'Save Changes';
+  }
+}
+
+async function clDelete(id) {
+  if (CL_BUSY) return;
+  const customer = CL_ALL.find(item => item.id === id);
+  if (!customer) {
+    ge('cl-status').textContent = 'Could not find that customer. Refresh the list and try again.';
+    return;
+  }
+  if (!confirm(`Remove "${customer.name}" from the customer list? This does not delete invoice history.`)) return;
+
+  CL_BUSY = true;
+  ge('cl-status').textContent = 'Deleting customer…';
+  try {
+    const { error } = await sb.from('clientslist').delete().eq('id', id).select('id').single();
+    if (error) throw new Error(error.message);
+    CL_ALL = CL_ALL.filter(item => item.id !== id);
+    clRender();
+    ge('cl-status').textContent = 'Customer deleted from the customer list.';
+  } catch (error) {
+    console.error('Could not delete customer:', error);
+    ge('cl-status').textContent = `Could not delete customer: ${error.message || 'Unknown error'}`;
+  } finally {
+    CL_BUSY = false;
+  }
+}
+
+function clHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
 }
 
 // ══════════════════════════════════════════════════════════════
