@@ -1089,13 +1089,13 @@ tbody tr:hover td{background:var(--ice);cursor:pointer;}
       </div>
       <div class="cl-form">
         <div class="cl-form-grid">
-          <div class="cl-field"><label for="cl-name">Customer Name *</label><input id="cl-name" type="text" required maxlength="500"/></div>
-          <div class="cl-field"><label for="cl-address">Address</label><input id="cl-address" type="text" maxlength="2000"/></div>
-          <div class="cl-field"><label for="cl-attn">Attn</label><input id="cl-attn" type="text" maxlength="500"/></div>
-          <div class="cl-field"><label for="cl-phone">Phone</label><input id="cl-phone" type="tel" maxlength="200"/></div>
-          <div class="cl-field"><label for="cl-alternate-phone">Alternate Phone</label><input id="cl-alternate-phone" type="tel" maxlength="200"/></div>
-          <div class="cl-field"><label for="cl-email">Email</label><input id="cl-email" type="email" maxlength="500"/></div>
-          <div class="cl-field"><label for="cl-alternate-email">Alternate Email</label><input id="cl-alternate-email" type="email" maxlength="500"/></div>
+          <div class="cl-field"><label for="cl-name">Customer Name *</label><input id="cl-name" type="text" required/></div>
+          <div class="cl-field"><label for="cl-address">Address</label><input id="cl-address" type="text"/></div>
+          <div class="cl-field"><label for="cl-attn">Attn</label><input id="cl-attn" type="text"/></div>
+          <div class="cl-field"><label for="cl-phone">Phone</label><input id="cl-phone" type="tel"/></div>
+          <div class="cl-field"><label for="cl-alternate-phone">Alternate Phone</label><input id="cl-alternate-phone" type="tel"/></div>
+          <div class="cl-field"><label for="cl-email">Email</label><input id="cl-email" type="email"/></div>
+          <div class="cl-field"><label for="cl-alternate-email">Alternate Email</label><input id="cl-alternate-email" type="email"/></div>
         </div>
         <div class="cl-form-actions">
           <button class="btn btn-white" type="button" onclick="clCloseEditor()">Cancel</button>
@@ -1794,6 +1794,12 @@ async function clSave() {
     ge('cl-name').focus();
     ge('cl-status').textContent = 'Customer name is required.';
     return;
+  }
+  for (const id of ['cl-email', 'cl-alternate-email']) {
+    if (!ge(id).checkValidity()) {
+      ge(id).reportValidity();
+      return;
+    }
   }
 
   const nullableValue = id => ge(id).value.trim() || null;
