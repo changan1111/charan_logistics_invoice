@@ -14,6 +14,12 @@ CREATE POLICY "auth_all" ON line_items
   FOR ALL TO authenticated
   USING (true) WITH CHECK (true);
 
+ALTER TABLE public.clientslist ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "auth_all" ON public.clientslist;
+CREATE POLICY "auth_all" ON public.clientslist
+  FOR ALL TO authenticated
+  USING (true) WITH CHECK (true);
 
 
 
@@ -21,4 +27,4 @@ To verify your existing policies, run this in the SQL editor:
 
 SELECT tablename, policyname, cmd, roles
 FROM pg_policies
-WHERE tablename IN ('clients', 'line_items', 'salary_records');
+WHERE tablename IN ('clients', 'clientslist', 'line_items', 'salary_records');

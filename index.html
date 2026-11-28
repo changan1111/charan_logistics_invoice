@@ -1821,8 +1821,9 @@ async function clSave() {
       .update(updates)
       .eq('id', CL_EDITING_ID)
       .select(CL_COLUMNS)
-      .single();
+      .maybeSingle();
     if (error) throw new Error(error.message);
+    if (!data) throw new Error('No customer row was updated or returned. Check the clientslist SELECT and UPDATE RLS policies for authenticated users.');
     const index = CL_ALL.findIndex(customer => customer.id === CL_EDITING_ID);
     if (index !== -1) CL_ALL[index] = data;
     ge('cl-overlay').classList.remove('open');
@@ -1851,8 +1852,9 @@ async function clDelete(id) {
   CL_BUSY = true;
   ge('cl-status').textContent = 'Deleting customer…';
   try {
-    const { error } = await sb.from('clientslist').delete().eq('id', id).select('id').single();
+    const { data, error } = await sb.from('clientslist').delete().eq('id', id).select('id').maybeSingle();
     if (error) throw new Error(error.message);
+    if (!data) throw new Error('No customer row was deleted or returned. Check the clientslist SELECT and DELETE RLS policies for authenticated users.');
     CL_ALL = CL_ALL.filter(item => item.id !== id);
     clRender();
     ge('cl-status').textContent = 'Customer deleted from the customer list.';
