@@ -902,6 +902,8 @@ tbody tr:hover td{background:var(--ice);cursor:pointer;}
 .cl-wa-link{display:inline-flex;align-items:center;gap:.4rem;color:var(--ink);text-decoration:none;transition:color .15s;}
 .cl-wa-link:hover{color:#128c4a;text-decoration:underline;}
 .cl-wa-link svg{width:20px;height:20px;fill:#128c4a;flex:none;}
+.cl-email-link{color:var(--sky);text-decoration:none;overflow-wrap:anywhere;}
+.cl-email-link:hover{text-decoration:underline;}
 .cl-empty{padding:2.5rem 1rem;text-align:center;color:var(--muted);font-size:.85rem;}
 .cl-actions .btn{margin-right:.25rem;}
 .cl-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(7,18,38,.62);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:1rem;}
@@ -1767,8 +1769,8 @@ function clRender() {
       <td>${clHtml(customer.attn)}</td>
       <td>${clPhoneCell(customer.phone, customer.name)}</td>
       <td>${clPhoneCell(customer.alternate_phone, customer.name)}</td>
-      <td>${clHtml(customer.email)}</td>
-      <td>${clHtml(customer.alternate_email)}</td>
+      <td>${clEmailCell(customer.email)}</td>
+      <td>${clEmailCell(customer.alternate_email)}</td>
       <td class="c cl-actions">
         <button class="btn btn-white btn-sm" type="button" data-client-id="${clHtml(customer.id)}" onclick="clOpenEditor(this.dataset.clientId)">Edit</button>
         <button class="btn btn-outline-red btn-sm" type="button" data-client-id="${clHtml(customer.id)}" onclick="clDelete(this.dataset.clientId)">Delete</button>
@@ -1904,6 +1906,11 @@ function clWhatsappNumber(phone) {
   if (digits.startsWith('00')) digits = digits.slice(2);
   else if (!raw.startsWith('+') && digits.length === 8) digits = '65' + digits;
   return /^\d{8,15}$/.test(digits) ? digits : '';
+}
+
+function clEmailCell(email) {
+  const value = String(email || '').trim();
+  return value ? `<a class="cl-email-link" href="mailto:${clHtml(value)}">${clHtml(value)}</a>` : '';
 }
 
 // ══════════════════════════════════════════════════════════════
